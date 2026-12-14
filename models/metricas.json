@@ -1,0 +1,79 @@
+{
+  "n_total_filas": 172,
+  "n_train": 137,
+  "n_test": 35,
+  "balance_test_clase_1_pct": 45.71,
+  "mejor_modelo": "GradientBoostingClassifier",
+  "comparacion_modelos": {
+    "logistic_regression": {
+      "modelo": "LogisticRegression (Baseline)",
+      "best_params": {
+        "clf__C": 0.1,
+        "clf__class_weight": null
+      },
+      "best_cv_f1": 0.5627,
+      "accuracy": 0.4857,
+      "precision": 0.4643,
+      "recall": 0.8125,
+      "f1": 0.5909,
+      "roc_auc": 0.4901,
+      "confusion_matrix": [
+        [
+          4,
+          15
+        ],
+        [
+          3,
+          13
+        ]
+      ]
+    },
+    "gradient_boosting": {
+      "modelo": "GradientBoostingClassifier",
+      "best_params": {
+        "clf__learning_rate": 0.03,
+        "clf__max_depth": 2,
+        "clf__n_estimators": 100,
+        "clf__subsample": 0.8
+      },
+      "best_cv_f1": 0.5896,
+      "accuracy": 0.4571,
+      "precision": 0.4211,
+      "recall": 0.5,
+      "f1": 0.4571,
+      "roc_auc": 0.5526,
+      "confusion_matrix": [
+        [
+          8,
+          11
+        ],
+        [
+          8,
+          8
+        ]
+      ]
+    }
+  },
+  "best_params": {
+    "clf__learning_rate": 0.03,
+    "clf__max_depth": 2,
+    "clf__n_estimators": 100,
+    "clf__subsample": 0.8
+  },
+  "best_cv_f1": 0.5896,
+  "accuracy": 0.4571,
+  "precision": 0.4211,
+  "recall": 0.5,
+  "f1": 0.4571,
+  "roc_auc": 0.5526,
+  "confusion_matrix": [
+    [
+      8,
+      11
+    ],
+    [
+      8,
+      8
+    ]
+  ]
+}
