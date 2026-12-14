@@ -1,8 +1,10 @@
 {
   "n_total_filas": 172,
+  "gap_filas": 1,
   "n_train": 137,
-  "n_test": 35,
-  "balance_test_clase_1_pct": 45.71,
+  "n_test": 34,
+  "criterio_seleccion": "best_cv_f1",
+  "balance_test_clase_1_pct": 44.12,
   "mejor_modelo": "GradientBoostingClassifier",
   "comparacion_modelos": {
     "logistic_regression": {
@@ -12,11 +14,11 @@
         "clf__class_weight": null
       },
       "best_cv_f1": 0.5627,
-      "accuracy": 0.4857,
-      "precision": 0.4643,
-      "recall": 0.8125,
-      "f1": 0.5909,
-      "roc_auc": 0.4901,
+      "accuracy": 0.4706,
+      "precision": 0.4444,
+      "recall": 0.8,
+      "f1": 0.5714,
+      "roc_auc": 0.5088,
       "confusion_matrix": [
         [
           4,
@@ -24,7 +26,7 @@
         ],
         [
           3,
-          13
+          12
         ]
       ]
     },
@@ -37,11 +39,11 @@
         "clf__subsample": 0.8
       },
       "best_cv_f1": 0.5896,
-      "accuracy": 0.4571,
-      "precision": 0.4211,
-      "recall": 0.5,
-      "f1": 0.4571,
-      "roc_auc": 0.5526,
+      "accuracy": 0.4412,
+      "precision": 0.3889,
+      "recall": 0.4667,
+      "f1": 0.4242,
+      "roc_auc": 0.5368,
       "confusion_matrix": [
         [
           8,
@@ -49,7 +51,7 @@
         ],
         [
           8,
-          8
+          7
         ]
       ]
     }
@@ -61,11 +63,11 @@
     "clf__subsample": 0.8
   },
   "best_cv_f1": 0.5896,
-  "accuracy": 0.4571,
-  "precision": 0.4211,
-  "recall": 0.5,
-  "f1": 0.4571,
-  "roc_auc": 0.5526,
+  "accuracy": 0.4412,
+  "precision": 0.3889,
+  "recall": 0.4667,
+  "f1": 0.4242,
+  "roc_auc": 0.5368,
   "confusion_matrix": [
     [
       8,
@@ -73,7 +75,7 @@
     ],
     [
       8,
-      8
+      7
     ]
   ]
 }

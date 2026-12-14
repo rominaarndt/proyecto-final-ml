@@ -22,6 +22,9 @@ from preprocessing import FEATURE_COLS, TARGET_COL, build_scaler_preprocessor
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
+GAP = 1
+TEST_RATIO = 0.2
+
 
 def _evaluar_estimador(nombre: str, grid: GridSearchCV, X_test, y_test) -> dict:
     best_model = grid.best_estimator_
@@ -60,12 +63,18 @@ def main() -> None:
     X = df.select(FEATURE_COLS).to_pandas()
     y = df.get_column(TARGET_COL).to_numpy()
 
-    split_idx = int(len(df) * 0.8)
-    if split_idx < 20 or (len(df) - split_idx) < 5:
-        raise ValueError(f"Cantidad insuficiente de registros ({len(df)}) para division temporal.")
+    n_total = len(df)
+    n_test = max(5, int(round(n_total * TEST_RATIO)))
+    split_idx = n_total - n_test - GAP
+    test_start_idx = split_idx + GAP
 
-    X_train, X_test = X.iloc[:split_idx], X.iloc[split_idx:]
-    y_train, y_test = y[:split_idx], y[split_idx:]
+    if split_idx < 20 or (n_total - test_start_idx) < 5:
+        raise ValueError(
+            f"Cantidad insuficiente de registros ({n_total}) para division temporal con gap={GAP}."
+        )
+
+    X_train, X_test = X.iloc[:split_idx], X.iloc[test_start_idx:]
+    y_train, y_test = y[:split_idx], y[test_start_idx:]
 
     n_splits = min(5, max(2, len(X_train) // 25))
     tscv = TimeSeriesSplit(n_splits=n_splits)
@@ -112,10 +121,8 @@ def main() -> None:
     grid_gb.fit(X_train, y_train)
     metrics_gb = _evaluar_estimador("GradientBoostingClassifier", grid_gb, X_test, y_test)
 
-    score_lr = (metrics_lr["best_cv_f1"], metrics_lr["roc_auc"] or 0.0)
-    score_gb = (metrics_gb["best_cv_f1"], metrics_gb["roc_auc"] or 0.0)
-
-    if score_gb >= score_lr:
+    # Seleccion exclusivamente por mejor CV F1 (sin usar metricas de test)
+    if metrics_gb["best_cv_f1"] > metrics_lr["best_cv_f1"]:
         best_grid = grid_gb
         best_metrics = metrics_gb
     else:
@@ -129,9 +136,11 @@ def main() -> None:
     joblib.dump(best_grid.best_estimator_, model_path)
 
     report = {
-        "n_total_filas": int(len(df)),
+        "n_total_filas": int(n_total),
+        "gap_filas": int(GAP),
         "n_train": int(len(X_train)),
         "n_test": int(len(X_test)),
+        "criterio_seleccion": "best_cv_f1",
         "balance_test_clase_1_pct": round(float(np.mean(y_test) * 100.0), 2),
         "mejor_modelo": best_metrics["modelo"],
         "comparacion_modelos": {

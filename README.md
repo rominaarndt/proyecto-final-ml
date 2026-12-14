@@ -36,17 +36,19 @@ proyecto-final-ml/
 
 ## Resultados
 
-Evaluación sobre el conjunto de prueba cronológico final (20% más reciente de la serie procesada). El modelo seleccionado por validación temporal (`TimeSeriesSplit` + `GridSearchCV`) fue **`GradientBoostingClassifier`** (`clf__learning_rate = 0.03`, `clf__max_depth = 2`, `clf__n_estimators = 100`, `clf__subsample = 0.8`), con `CV F1 = 0.5896` frente a `CV F1 = 0.5627` del baseline `LogisticRegression` (`clf__C = 0.1`, `clf__class_weight = None`).
+Evaluación sobre el conjunto de prueba cronológico final (**34 observaciones**, con separación `gap = 1` respecto al tramo de entrenamiento de **137 filas** sobre un total de **172**). La selección del modelo se realizó exclusivamente por validación cruzada temporal (`TimeSeriesSplit` + `GridSearchCV`) mediante **`best_cv_f1`**, resultando elegido **`GradientBoostingClassifier`** (`clf__learning_rate = 0.03`, `clf__max_depth = 2`, `clf__n_estimators = 100`, `clf__subsample = 0.8`) con `CV F1 = 0.5896` frente a `CV F1 = 0.5627` del baseline `LogisticRegression` (`clf__C = 0.1`, `clf__class_weight = None`).
 
-| Métrica | Valor (`GradientBoostingClassifier` — Test) |
+| Métrica | Valor (`GradientBoostingClassifier` — Test, 34 filas) |
 | :--- | :--- |
-| **Mejor modelo seleccionado** | `GradientBoostingClassifier` |
+| **Mejor modelo seleccionado** | `GradientBoostingClassifier` (`criterio_seleccion = best_cv_f1`) |
 | **CV F1-Score (`TimeSeriesSplit`)** | `0.5896` |
-| **ROC-AUC (Test)** | `0.5526` |
-| **F1-Score (Test)** | `0.4571` |
-| **Detalle completo (Accuracy, Precision, Recall, Matriz de confusión y baseline)** | Ver `models/metricas.json` |
+| **ROC-AUC (Test)** | `0.5368` |
+| **F1-Score (Test)** | `0.4242` |
+| **Accuracy (Test)** | `0.4412` |
+| **Matriz de confusión (`[[TN, FP], [FN, TP]]`)** | `[[8, 11], [8, 7]]` |
+| **Detalle completo (incluyendo `LogisticRegression` baseline)** | Ver `models/metricas.json` |
 
 ### Interpretación, limitaciones y próximos pasos
-- **Lectura del desempeño:** En la corrida actual, `GradientBoostingClassifier` obtuvo la mejor métrica de validación cruzada temporal (`CV F1 = 0.5896`), con `ROC-AUC = 0.5526` y `F1-Score = 0.4571` en el conjunto de prueba cronológico (mientras que el baseline `LogisticRegression` registró `ROC-AUC = 0.4901` y `F1-Score = 0.5909` en prueba). El desglose completo de `accuracy`, `precision`, `recall`, `confusion_matrix` y comparación de ambos modelos queda guardado en `models/metricas.json`.
-- **Comparación frente a baselines y cautela:** Al tratarse de series diarias de criptomonedas en una ventana acotada y con evaluación secuencial sin fuga de datos, la señal predictiva en prueba es moderada/débil (`ROC-AUC = 0.5526`), por lo que el modelo no debe tomarse como señal financiera definitiva sin mayor contexto ni validación más amplia.
-- **Próximos pasos:** Ampliar la ventana histórica (`DAYS_HISTORY=365` o mayor), evaluar el umbral de decisión y sumar variables exógenas o de contexto de mercado.
+- **Lectura del desempeño:** `GradientBoostingClassifier` superó al baseline `LogisticRegression` en validación cruzada temporal (`CV F1 = 0.5896` vs. `0.5627`), pero en el conjunto de prueba cronológico (`34` filas, `44.12%` clase positiva) obtuvo `ROC-AUC = 0.5368`, `F1 = 0.4242` y `Accuracy = 0.4412` (mientras `LogisticRegression` alcanzó `F1 = 0.5714` y `ROC-AUC = 0.5088` en test). El desglose completo queda guardado en `models/metricas.json`.
+- **Comparación frente a baselines y cautela:** Con una muestra de prueba reducida (`34` observaciones), purga de frontera (`gap = 1`) y una ventana histórica acotada (`180` días), las métricas reflejan una señal débil y un desempeño modesto frente a reglas simples (como predecir siempre la clase mayoritaria, `0.5588` de accuracy en test). Por ello, el modelo es un prototipo académico reproducible y no una señal financiera definitiva.
+- **Próximos pasos:** Ampliar la ventana histórica (`DAYS_HISTORY=365` o superior), evaluar el umbral de clasificación y sumar variables de contexto o mercado.
