@@ -32,7 +32,86 @@ proyecto-final-ml/
 ├── .env.example             # Plantilla de variables de entorno (sin credenciales)
 ├── .gitignore               # Exclusión de .env, .venv y archivos locales
 ├── requirements.txt         # Dependencias del proyecto
-└── README.md                # Documentación del 
+└── README.md                # Documentación del proyecto
+```
+
+## Instalación
+
+1. Cloná el repositorio desde GitHub e ingresá al directorio del proyecto:
+   ```powershell
+   git clone https://github.com/rominaarndt/proyecto-final-ml.git
+   cd proyecto-final-ml
+   ```
+
+2. Creá y activá el entorno virtual `.venv` en la raíz del repositorio:
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
+   *(Si PowerShell bloquea la activación por política de ejecución en esa sesión, podés ejecutar `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` antes de activar `.venv`).*
+
+3. Instalá las dependencias del proyecto desde `requirements.txt`:
+   ```powershell
+   pip install -r requirements.txt
+   ```
+
+## Configuración
+
+1. Generá tu archivo `.env` local a partir de la plantilla `.env.example`:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+2. Abrí `.env` en tu editor y cargá las variables de entorno necesarias sin escribir claves reales dentro de `.env.example` ni en el código fuente:
+   ```env
+   COINGECKO_API_KEY=tu_clave_coingecko_aqui
+   COIN_ID=bitcoin
+   VS_CURRENCY=usd
+   DAYS_HISTORY=180
+   DATABASE_URL=sqlite:///data/processed/crypto_data.db
+   ```
+   - `COINGECKO_API_KEY`: tu clave de API de CoinGecko (mantenela solo en tu `.env` local; `.gitignore` excluye `.env` del repositorio).
+   - `COIN_ID`: identificador del activo a consultar (por defecto `bitcoin`).
+   - `VS_CURRENCY`: moneda de cotización (por defecto `usd`).
+   - `DAYS_HISTORY`: cantidad de días históricos a solicitar (por defecto `180`).
+   - `DATABASE_URL`: cadena de conexión a la base de datos SQLite local gestionada con SQLAlchemy 2.0.
+
+## Uso
+
+Con el entorno virtual `(.venv)` activo y posicionado en la raíz de `proyecto-final-ml`, ejecutá las etapas del pipeline en orden para que la salida de cada paso alimente al siguiente:
+
+1. **Ingesta desde la API de CoinGecko** (lee las variables desde `.env` y guarda la respuesta cruda):
+   ```powershell
+   python src/ingestion.py
+   ```
+
+2. **Procesamiento, ingeniería de variables y persistencia en SQLite** (transforma con Polars/DuckDB y persiste en la base SQLite vía SQLAlchemy 2.0):
+   ```powershell
+   python src/preprocessing.py
+   ```
+
+3. **Entrenamiento y evaluación con validación temporal (`TimeSeriesSplit` + `GridSearchCV`)** (lee desde SQLite, entrena el pipeline de Scikit-Learn con `gap = 1` entre train y test, selecciona por `best_cv_f1` y exporta `models/modelo_final.pkl` y `models/metricas.json`):
+   ```powershell
+   python src/train.py
+   ```
+
+### Verificación final desde cero
+
+Para comprobar que el flujo se reproduce sin errores desde una base limpia:
+
+1. Eliminá los archivos generados localmente en `data/processed/` y `models/`:
+   ```powershell
+   Remove-Item data\processed\crypto_data.db, data\processed\crypto_preprocessed.parquet, models\modelo_final.pkl, models\metricas.json -ErrorAction SilentlyContinue
+   ```
+
+2. Ejecutá nuevamente las tres etapas en secuencia:
+   ```powershell
+   python src/ingestion.py
+   python src/preprocessing.py
+   python src/train.py
+   ```
+
+3. Verificá que se hayan regenerado `models/modelo_final.pkl` y `models/metricas.json` sin errores.
 
 ## Resultados
 
